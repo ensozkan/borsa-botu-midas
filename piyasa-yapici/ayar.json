@@ -1,0 +1,14 @@
+{
+  "hisseler": {"1": "FROTO", "2": "KCHOL"},
+  "saat": {"ilkAlis": "10:15:00", "sonAlis": "17:15:00", "kapat": "17:40:00", "bitis": "17:59"},
+  "kote": {"parca": 5, "kademe": 3, "birakUzak": 6, "hareketSn": 60, "donusTick": null, "cekTick": null, "onSira": 0.3, "stokEgimi": 1, "dusus": {"dk": 60, "yuzde": 0.25}},
+  "risk": {"hisseBasiTL": 1000, "gunlukZararTL": 50, "stopSonrasiDk": 15, "enCokMakasTick": 3, "enCokVeriAraSn": 10, "sinirUzakligi": 0.02, "stopTick": 8},
+  "gercek": {"hisseBasiTL": 1000, "gunlukZararTL": 50, "gunlukEmir": 1500},
+  "gecikme": {"emirSn": 4, "iptalSn": 3},
+  "okumaMs": 500,
+  "iptalPayi": 0.5,
+  "komisyonOrani": 0,
+  "yarisanlar": [{"ad": "Aynı bot, düşüşte de alır", "kote": {"dusus": null}}, {"ad": "Düşüşte al, yükselişte sat", "kote": {"donusTick": 1.5, "cekTick": 0, "dusus": null}}, {"ad": "Eski: önce al, sonra sat", "motor": "tek"}],
+  "alis": {"kademe": 2, "enYakin": 4, "enUzak": 9, "aralik": 2, "birakUzak": 14, "kararUzak": 1, "enCokSira": 0.3},
+  "satis": {"hedefTick": 3, "stopTick": 8, "gevsetDk": 20, "enCokDk": 60}
+}

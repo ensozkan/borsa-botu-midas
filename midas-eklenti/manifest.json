@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Borsa botu - Midas formu",
+  "version": "1.6",
+  "description": "Botun emir kartını Midas emir formuna yazar. Panelden otomatik gönderim açılırsa botun alış, stop ve satış emirlerini gönderir ve iptal eder.",
+  "minimum_chrome_version": "120",
+  "permissions": ["alarms"],
+  "host_permissions": ["https://atlas.getmidas.com/*", "http://127.0.0.1:4174/*"],
+  "background": { "service_worker": "arka.js" },
+  "content_scripts": [{ "matches": ["https://atlas.getmidas.com/*"], "js": ["form.js"], "run_at": "document_idle" }]
+}

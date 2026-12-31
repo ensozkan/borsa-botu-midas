@@ -1,0 +1,12 @@
+# Tarayici profilleri: acik oturumlarin cerezleri burada
+profil*/
+# Kayitlar, islem gecmisi, panel anahtari
+veri/
+yedek/
+# Kisisel ayarlar
+kisisel.json
+.env*
+*.db
+*.db-*
+*.log
+node_modules/

@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Piyasa yapıcı</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@800&display=swap">
+<style>
+:root{color-scheme:light dark;--z:light-dark(#e6eeec,#0d1417);--k:light-dark(#fff,#182126);--y:light-dark(#10201f,#f1f7f5);--s:light-dark(#51666a,#a0b3b7);--c:light-dark(#d3dedb,#2c3a41);
+--a:light-dark(#0a7547,#3ddc97);--e:light-dark(#bf2a1d,#ff8b7b);--mavi:light-dark(#2a78d6,#3987e5);--tur:light-dark(#eb6834,#d95926);--su:light-dark(#1baf7a,#199e70);
+--murekkep:#0d1a18;--sari:#ffcf33;--pembe:#ff9ecb;--mor:#9be0d0;--yay:cubic-bezier(.2,1.3,.4,1)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--z);color:var(--y);font:800 15px/1.4 Kanit,system-ui,sans-serif}button,input{font:inherit;color:inherit}
+main{max-width:1180px;margin:auto;padding:18px 16px 40px;display:grid;gap:16px}main>*{min-width:0}
+h1,h2{font:inherit;margin:0;line-height:1.1}h1{font-size:24px}h2{font-size:21px}.s{color:var(--s)}.ar{color:var(--a)}.ek{color:var(--e)}
+header{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}#saat{margin-left:auto;font-size:24px}
+#mod{padding:4px 14px;border-radius:99px;background:var(--c)}#mod:empty{display:none}#mod.acik{background:#ff6f5e;color:#250502}#mod.acik::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:currentColor;margin-right:8px;animation:yanson 1s infinite alternate}
+section{background:var(--k);border-radius:18px;padding:18px;animation:gir .55s var(--yay) backwards;animation-delay:calc(var(--i,0)*70ms)}
+#uyari,#dikkat{background:var(--sari);color:var(--murekkep);border-radius:14px;padding:11px 16px;animation:gir .4s var(--yay)}#uyari:empty{display:none}#dikkat{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+/* skor */
+#skor{position:relative;overflow:hidden;display:flex;flex-wrap:wrap;gap:18px 40px;align-items:end;justify-content:space-between;padding:24px 26px;background:#24434c;color:#f1f7f5;transition:background-color .7s,color .7s}
+#skor.poz{background:#1cc781;color:#04190e}#skor.neg{background:#ff6f5e;color:#250502}#skor.sifir{background:#8fcdf5;color:#06202f}
+#gToplam{font-size:clamp(54px,11.5vw,124px);margin:4px 0 -2px -.03em}#skorAlt{font-size:18px}.yan{display:grid;gap:12px;min-width:min(100%,290px)}.yan div{display:flex;justify-content:space-between;gap:20px;align-items:baseline}.yan b{font-size:24px;line-height:1;white-space:nowrap}
+.yol{display:block!important;height:12px;border-radius:9px;background:rgb(0 0 0/.18);overflow:hidden}.yol i{display:block;height:100%;width:100%;border-radius:9px;background:currentColor;transform:translateX(-100%);transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.ucan{position:absolute;left:clamp(190px,42%,520px);top:34px;font-size:40px;line-height:1;pointer-events:none;white-space:nowrap}
+.sayac{display:inline-flex;line-height:1;white-space:pre}.hane{height:1em;width:.61em;overflow:hidden;text-align:center}.serit{display:block;transition:transform .7s cubic-bezier(.2,.85,.25,1.08)}.serit span{display:block;height:1em}
+.gizli{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body.kopuk #skor,body.kopuk #hisseler{filter:grayscale(1);opacity:.55}#skor,#hisseler{transition:filter .5s,opacity .5s,background-color .7s,color .7s}
+/* kumanda */
+.iki{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}.iki:not(:has(>:not([hidden]))){display:none}
+#gercek{position:relative;overflow:hidden}#gercek.oto{padding-top:32px}#gercek.oto::before{content:"";position:absolute;inset:0 -40px auto;height:14px;background:repeating-linear-gradient(-45deg,var(--sari) 0 14px,#0d1a18 14px 28px);animation:kay 1.1s linear infinite}
+.ust{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;margin-bottom:8px;align-items:baseline}.dugmeler{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 6px}
+button{background:light-dark(#dbe6e3,#2b3a41);border:0;border-radius:12px;padding:10px 18px;cursor:pointer;box-shadow:0 4px 0 light-dark(#b4c5c1,#111a1e);transition:transform .12s,box-shadow .12s,filter .15s}
+button:hover{filter:brightness(1.07)}button:active{transform:translateY(4px);box-shadow:0 0 0 transparent}button:disabled{opacity:.5;cursor:default}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--mavi);outline-offset:2px}
+button.ana{background:#ff6f5e;color:#250502;box-shadow:0 4px 0 #b23a2c}#kart,#saatKaydet,#hisseKaydet,#paraKaydet,#korunanKaydet{background:#8fcdf5;color:#06202f;box-shadow:0 4px 0 #4f92bd}#sustur{background:#0d1a18;color:#fff;box-shadow:none}
+#kartlar:not(:empty){display:grid;gap:10px;margin-top:12px}.emir{background:var(--z);border-radius:12px;padding:12px 14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;animation:gir .4s var(--yay)}
+.saatler{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:end;margin:12px 0 8px}.saatler label{display:grid;gap:4px;font-size:15px;color:var(--s)}.saatler input{color:var(--y);background:var(--z);border:2px solid transparent;border-radius:10px;padding:0 10px;height:42px;transition:border-color .2s}.saatler input:hover{border-color:var(--c)}
+header,#uyari,#dikkat,#skor{order:-2}#kurulum.eksik{order:-1}#kurulum summary{font-size:21px;color:var(--y)}#kurulum.eksik summary{pointer-events:none;list-style:none}#kurulum.eksik{outline:4px solid var(--sari);outline-offset:-4px}
+.adimlar{display:grid;gap:10px;margin-top:14px}.adim{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;background:var(--z);border-radius:12px;padding:12px 14px}.adim>div{flex:1 1 300px;min-width:0}.adim .s{overflow-wrap:anywhere}
+.nokta{display:inline-block;border-radius:99px;padding:1px 12px;margin-right:9px;background:var(--sari);color:var(--murekkep)}.nokta.tamam{background:#4fd6a3}
+.sekmeler{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}.sekmeler button{padding:7px 15px;box-shadow:none}.sekmeler button[aria-selected=true]{background:var(--y);color:var(--k)}.sekmeler button:active{transform:none}
+#saatler fieldset{border:0;padding:0;margin:0;min-width:0}#saatler fieldset:disabled{opacity:.5}#saatler input[type=text]{text-transform:uppercase;width:130px}#saatler input[name=liste]{width:min(100%,420px)}#saatler input[type=number]{width:120px}#saatler label.tik{display:flex;gap:9px;align-items:center;color:var(--y);cursor:pointer}#saatler input[type=checkbox]{width:22px;height:22px;accent-color:var(--su);flex:none}
+.secici{display:flex;gap:6px;height:42px}.secici button{padding:0 17px;box-shadow:none}.secici button[aria-pressed=true]{background:#8fcdf5;color:#06202f}
+.liste{max-height:340px;overflow:auto;margin-top:10px}.liste td button{padding:3px 12px;box-shadow:none;margin-left:5px}.liste thead th{position:sticky;top:0;background:var(--k)}#saatler [data-p]{display:grid;gap:8px;margin-top:10px;min-width:0}#saatler [data-p]>*{margin-top:0;margin-bottom:0;min-width:0}#saatler .saatler{margin:0}#saatler .s:empty,#taraHata:empty,#kurHata:empty{display:none}#kilit{background:var(--sari);color:var(--murekkep);border-radius:10px;padding:7px 13px;margin-top:10px}
+/* hisse kartlari */
+.hisse{padding:0;overflow:hidden}.serbest{padding:14px 18px 18px}.bant{background:var(--h);color:var(--murekkep);padding:16px 18px 14px;display:flex;justify-content:space-between;align-items:end;gap:14px}.bant h2{font-size:36px;line-height:.95}.bant .fiyat{font-size:36px;display:flex;gap:8px;justify-content:end;line-height:1}.bant .ok{font-size:20px;align-self:center}.bant>div:last-child{text-align:right}
+.son{display:inline-block;margin-top:7px;font-size:14px;line-height:1.3;background:var(--murekkep);color:#fff;border-radius:99px;padding:2px 11px}.son:empty{display:none}
+.hisse.bos .dolu{display:none}.hisse:not(.bos) .bosyazi{display:none}
+.g{position:relative;margin:12px 0 6px}svg{display:block;width:100%;height:260px;touch-action:pan-y}svg text{fill:var(--s);font-size:13px;letter-spacing:.02em}
+.nabiz{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;transition:transform .7s cubic-bezier(.3,.7,.3,1)}.nabiz::before,.nabiz::after{content:"";position:absolute;inset:-6px;border-radius:50%;background:var(--mavi)}.nabiz::before{animation:halka 1.6s ease-out infinite}.nabiz::after{border:2px solid var(--k)}
+.ipucu{position:absolute;top:0;background:var(--y);color:var(--k);border-radius:9px;padding:3px 10px;pointer-events:none;white-space:nowrap;font-size:14px}.bilgi{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:14px;color:var(--s);margin-bottom:10px}.bilgi i{display:inline-block;width:16px;border-top:3px solid;vertical-align:middle;margin-right:6px}.bilgi i.k{border-top-style:dashed}
+.kay{overflow-x:auto}table{width:100%;border-collapse:collapse}th{color:var(--s);font:inherit;font-size:14px}td,th{text-align:right;padding:7px 8px;white-space:nowrap}tbody tr{border-top:2px solid var(--c)}td:first-child,th:first-child{text-align:left;padding-left:0}td:last-child,th:last-child{padding-right:0}
+.hap{display:inline-block;border-radius:99px;padding:1px 12px;color:#0d1a18}.hap.A{background:#4fd6a3}.hap.S{background:#ff9a70}
+.sira{display:block;height:7px;width:96px;margin:3px 0 0 auto;border-radius:9px;background:var(--c);overflow:hidden}.sira i{display:block;height:100%;border-radius:9px;background:var(--mavi);transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+details{margin-top:12px}summary{cursor:pointer;color:var(--s)}ul{margin:8px 0 0;padding:0;list-style:none;font-size:15px;display:grid;gap:3px}li b{font:inherit;color:var(--s);margin-right:8px}
+@keyframes gir{from{opacity:0;transform:translateY(22px) scale(.98)}}@keyframes yanson{to{opacity:.25}}@keyframes kay{to{transform:translateX(39.6px)}}@keyframes halka{from{opacity:.6}to{transform:scale(3.2);opacity:0}}
+@media(max-width:520px){td,th{padding:7px 5px}.sira{width:74px}#skor{padding:20px}.serbest{padding:12px 14px 16px}.bant{padding:14px}.bant h2,.bant .fiyat{font-size:29px}.ucan{left:auto;right:20px;top:18px;font-size:30px}}
+@media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
+</style>
+<main><header><h1>Piyasa yapıcı</h1><span id="mod"></span><span id="saat"></span></header>
+<div id="uyari" role="status"></div><div id="dikkat" role="alert" hidden><span id="dikkatYazi"></span><button id="sustur">Baktım, alarmı sustur</button></div>
+<section id="skor"><div><div id="skorAd">Bugünkü gerçek kâr/zarar</div><div id="gToplam"></div><div id="skorAlt"></div></div>
+<div class="yan" id="skorYan" hidden><div>Biten satışlardan <b id="gKar"></b></div><div>Elindeki maldan (şu an satsan) <b id="gAcik"></b></div><div>Satış <b id="gSatis"></b></div><div>Gönderilen emir <b id="gEmir"></b></div><div class="yol"><i id="gYol"></i></div></div></section>
+<div class="iki" style="--i:1"><section id="gercek" hidden><div class="ust"><h2>Gerçek para</h2><span id="gDurum"></span></div>
+<div class="s" id="midas"></div><div class="dugmeler"><button id="oto"></button><button id="kart"></button><button id="kapat">Kapat</button></div>
+<div id="hata" class="ek" role="alert"></div><div class="s" id="gMesaj"></div><div id="kartlar"></div></section>
+<section id="saatler" hidden><h2>Ayarlar</h2><div class="sekmeler" role="tablist" id="sekmeler"><button role="tab" data-s="hisse">Hisseler</button><button role="tab" data-s="para">Para</button><button role="tab" data-s="saat">Saatler</button><button role="tab" data-s="korunan">Korunanlar</button></div>
+<div id="kilit" hidden>Gerçek gönderim açıkken değişmez. Önce Kapat'a bas.</div>
+<div data-p="hisse"><form id="hisseForm"><fieldset class="saatler"><label>Kaç hisse<span class="secici" id="kacHisse"><button type="button" data-n="1">1</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button></span></label><label>1. hisse <input type="text" name="h1" maxlength="6" autocomplete="off" spellcheck="false"></label><label>2. hisse <input type="text" name="h2" maxlength="6" autocomplete="off" spellcheck="false"></label><label>3. hisse <input type="text" name="h3" maxlength="6" autocomplete="off" spellcheck="false"></label><button id="hisseKaydet">Kaydet</button></fieldset></form><div class="s" id="hisseNot" role="status"></div>
+<div class="s">Her hisse için ayrı bir Telegram hesabı gerekir. Tek hesabın varsa 1 seç.</div><div class="dugmeler"><button id="tara">Çok işlem gören hisseleri getir</button></div><div class="ek" id="taraHata" role="alert"></div><div id="taraBolum" hidden><div class="s" id="taraNot"></div><div class="liste"><table id="tarama"></table></div></div></div>
+<div data-p="para" hidden><form id="paraForm"><fieldset class="saatler"><label>Hisse başına bütçe (TL) <input type="number" name="butce" min="100" max="100000" step="1" required></label><label>Günlük zarar sınırı (TL) <input type="number" name="zarar" min="5" max="100000" step="1" required></label><label>Stop (kademe) <input type="number" name="stopTick" min="3" max="30" step="1" required></label><label class="tik"><input type="checkbox" name="dusus"><span id="dususAd"></span></label><button id="paraKaydet">Kaydet</button></fieldset></form><div class="s" id="paraNot" role="status"></div><div class="s" id="paraAcik"></div></div>
+<div data-p="saat" hidden><form id="saatForm" class="saatler"><label>Alışa başla <input type="time" name="ilkAlis" min="10:00" max="17:55" required></label><label>Alışı bitir <input type="time" name="sonAlis" min="10:00" max="17:55" required></label><label>Kalanı sat <input type="time" name="kapat" min="10:00" max="17:55" required></label><label>Günlük emir sınırı <input type="number" name="gunlukEmir" min="1" max="3000" step="1" required style="width:120px"></label><button id="saatKaydet">Kaydet</button></form><div id="saatNot" class="s" role="status"></div></div>
+<div data-p="korunan" hidden><form id="korunanForm"><fieldset class="saatler"><label style="flex:1 1 260px">Botun hiç dokunmayacağı hisseler <input type="text" name="liste" maxlength="500" autocomplete="off" spellcheck="false" placeholder="ÖRN1, ÖRN2"></label><button id="korunanKaydet">Kaydet</button></fieldset></form><div class="s" id="korunanNot" role="status"></div><div class="s">Kendi uzun vadeli hisselerini virgülle ayırıp yaz. Bot bunlarda emir vermez.</div></div></section></div>
+<section id="kurulum" style="--i:3" hidden><details><summary id="kurulumAd"></summary><div class="ek" id="kurHata" role="alert"></div><div class="adimlar" id="adimlar"></div></details></section>
+<div class="iki" id="hisseler" style="--i:2"></div><section style="--i:4"><h2>Günlük gerçek sonuçlar</h2><div class="kay"><table id="gunler"></table></div></section><section style="--i:4"><h2>Gerçek işlemler</h2><div class="kay"><table id="olay"></table></div></section>
+<section style="--i:5"><details style="margin:0"><summary>Sanal deneme (gerçek para değil)</summary><p class="s">Kurallar aynı canlı fiyatla kâğıt üstünde yarışır. Buradaki hiçbir emir Midas'a gitmez.</p><div class="kay"><table id="yaris"></table></div><h2 style="margin-top:18px">Sanal işlemler</h2><div class="kay"><table id="sanal"></table></div></details></section></main>
+<script>
+const $=(s)=>document.querySelector(s);const n=(x,h=0)=>Number(x).toLocaleString('tr-TR',{minimumFractionDigits:h,maximumFractionDigits:h});
+const el=(t,m,c)=>{const e=document.createElement(t);if(m!==undefined)e.textContent=m;if(c)e.className=c;return e};
+const SAKIN=matchMedia('(prefers-reduced-motion:reduce)');
+const oynat=(e,k,ms,o)=>SAKIN.matches?null:e.animate(k,{duration:ms,easing:'cubic-bezier(.2,.9,.3,1)',...o});
+// Donen rakamlar: haneler sagdan sayilir, yalnizca degisen hane doner. Ekran okuyucu tek metni okur.
+function sayac(e,m){
+  if(e._m===m)return;e._m=m;
+  if(!e._h){e._h=[];e._o=el('span','','gizli');e._k=el('span',undefined,'sayac');e._k.setAttribute('aria-hidden','true');e.replaceChildren(e._o,e._k)}
+  e._o.textContent=m;const l=[...m].reverse();while(e._h.length>l.length)e._h.pop().e.remove();
+  l.forEach((x,i)=>{const r=/\d/.test(x);let h=e._h[i];
+    if(!h||h.r!==r){const y={r,e:el('span',undefined,r?'hane':'')};if(r){y.s=el('span',undefined,'serit');for(let q=0;q<10;q++)y.s.append(el('span',q));y.e.append(y.s)}if(h)h.e.replaceWith(y.e);else e._k.prepend(y.e);e._h[i]=h=y}
+    if(r)h.s.style.transform=`translateY(${-x}em)`;else if(h.e.textContent!==x)h.e.textContent=x})}
+const isaretli=(x)=>{const y=Math.abs(x)<.005?0:x;return`${y>0?'+':y<0?'−':''}${n(Math.abs(y),2)}`};
+const para=(id,x)=>sayac($(id),`${isaretli(x)} TL`);
+// Satirlar anahtariyla yerinde kalir: yalnizca yeni gelen satir kayarak girer. Hucre: metin | [metin, sinif, sira orani].
+const tablolar=new Map;
+function tablo(t,bas,l,bos){
+  let d=tablolar.get(t);if(!d){const b=el('thead'),r=el('tr');for(const x of bas)r.append(el('th',x));b.append(r);d={m:new Map,g:el('tbody'),ilk:true};t.replaceChildren(b,d.g);tablolar.set(t,d)}
+  if(!l.length)l=[{k:'bos',h:[[bos,'s']]}];const kalan=new Set(l.map((x)=>x.k));for(const [k,r] of d.m)if(!kalan.has(k)){r.remove();d.m.delete(k)}
+  l.forEach(({k,h},i)=>{let r=d.m.get(k);const yeni=!r;if(yeni){r=el('tr');for(const _ of h){const c=el('td');c.append(el('span'));r.append(c)}if(k==='bos')r.firstChild.colSpan=bas.length;d.m.set(k,r)}
+    if(d.g.children[i]!==r)d.g.insertBefore(r,d.g.children[i]??null);
+    h.forEach((x,j)=>{const [m,s='',o]=Array.isArray(x)?x:[x],c=r.children[j],y=c.firstChild;if(y.textContent!==String(m))y.textContent=m;if(y.className!==s)y.className=s;
+      let q=c.children[1];if(o===undefined||o===null)return q?.remove();if(!q){q=el('span',undefined,'sira');q.append(el('i'));c.append(q)}q.firstChild.style.transform=`translateX(${-Math.min(1,o)*100}%)`});
+    if(yeni&&!d.ilk&&k!=='bos')oynat(r,[{opacity:0,transform:'translateX(-28px)',backgroundColor:'#ffcf3388'},{opacity:1,transform:'none',backgroundColor:'#ffcf3355',offset:.35},{backgroundColor:'transparent'}],1500)});
+  d.ilk=false}
+const ss=(t)=>[t/3600,t/60%60].map((x)=>String(Math.floor(x)).padStart(2,'0')).join(':');
+const kartlar=new Map; // hisse -> kalici kart: grafik her saniye yeniden kurulursa fare imleci kaybolur
+function kart(h){
+  if(kartlar.has(h))return kartlar.get(h);
+  const k={kok:el('section',undefined,'hisse bos'),bant:el('div',undefined,'bant'),fiyat:el('span'),ok:el('span','','ok'),teklif:el('div'),sonIslem:el('span','','son'),bos:el('div','','s bosyazi'),durum:el('div','','s'),g:el('div',undefined,'g'),nabiz:el('i',undefined,'nabiz'),tablo:el('table'),karar:el('ul'),ipucu:el('div','','ipucu'),fare:null,son:null,onceki:null,kararIzi:''};
+  const sol=el('div'),sag=el('div'),fs=el('div',undefined,'fiyat');sol.append(el('h2',h),k.sonIslem);fs.append(k.ok,k.fiyat);sag.append(fs,k.teklif);k.bant.append(sol,sag);
+  k.svg=document.createElementNS('http://www.w3.org/2000/svg','svg');k.svg.setAttribute('role','img');k.svg.setAttribute('aria-label',`${h} fiyat grafiği`);k.ipucu.hidden=true;
+  const b=el('div',undefined,'bilgi');for(const [ad,renk,kesik] of [['Fiyat','--mavi'],['Alış emri / alış ▲','--su',1],['Satış emri / satış ▼','--tur',1]]){const x=el('span');const i=el('i',undefined,kesik?'k':'');i.style.borderColor=`var(${renk})`;x.append(i,ad);b.append(x)}
+  k.nabiz.hidden=true;k.g.append(k.svg,k.nabiz,k.ipucu);const de=el('details');de.open=true;de.append(el('summary','Son kararlar'),k.karar);const kay=el('div',undefined,'kay');kay.append(k.tablo);const dolu=el('div',undefined,'dolu'),ic=el('div',undefined,'serbest');dolu.append(k.durum,k.g,b,kay,de);ic.append(k.bos,dolu);k.kok.append(k.bant,ic);
+  k.svg.onpointermove=(e)=>{k.fare=e.clientX-k.svg.getBoundingClientRect().left;grafik(k)};k.svg.onpointerleave=()=>{k.fare=null;grafik(k)};
+  kartlar.set(h,k);return k}
+function grafik(k){
+  const {svg,son}=k;svg.replaceChildren();k.ipucu.hidden=true;const W=svg.clientWidth,H=260,sol=58,sag=100,ust=12,alt=24;if(!son||!W)return;k.nabiz.hidden=son.c.length<2;
+  const {s,olaylar,c}=son;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const ek=(ad,o,m)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',ad);for(const x in o)e.setAttribute(x,o[x]);if(m!==undefined)e.textContent=m;svg.append(e);return e};
+  if(c.length<2)return ek('text',{x:W/2,y:H/2,'text-anchor':'middle'},'Grafik için veri birikiyor');
+  const t0=c[0][0],t1=Math.max(c.at(-1)[0],t0+300);
+  const cizgiler=[...s.emirler.filter((e)=>!e.iptal).map((e)=>[e.yon==='A'?'Alış':'Satış',e.fiyat,e.yon==='A'?'--su':'--tur']),...(s.lot?[['Maliyet',s.maliyet,'--s'],['Stop',s.stop,'--s']]:[])];
+  const isaret=olaylar.filter((e)=>e.t>=t0);
+  const f=[...c.map((x)=>x[1]),...cizgiler.map((x)=>x[1]),...isaret.map((e)=>e.fiyat??e.cikis)];
+  const pay=(Math.max(...f)-Math.min(...f))*.08||.1,lo=Math.min(...f)-pay,hi=Math.max(...f)+pay;
+  const X=(t)=>sol+(t-t0)/(t1-t0)*(W-sol-sag),Y=(y)=>ust+(hi-y)/(hi-lo)*(H-ust-alt);
+  const ham=(hi-lo)/4,us=10**Math.floor(Math.log10(ham)),adim=[1,2,5,10].map((x)=>x*us).find((x)=>x>=ham-1e-9);
+  for(let y=Math.ceil(lo/adim)*adim;y<=hi;y+=adim){ek('line',{x1:sol,x2:W-sag,y1:Y(y),y2:Y(y),stroke:'var(--c)'});ek('text',{x:sol-6,y:Y(y)+4,'text-anchor':'end'},n(y,2))}
+  const dk=([1,2,5,10,15,30].find((x)=>(t1-t0)/60/x<=Math.max(2,(W-sol-sag)/70))??30)*60;
+  for(let t=Math.ceil(t0/dk)*dk;t<=t1;t+=dk)ek('text',{x:X(t),y:H-6,'text-anchor':'middle'},ss(t));
+  for(const [,y,r] of cizgiler)ek('line',{x1:sol,x2:W-sag,y1:Y(y),y2:Y(y),stroke:`var(${r})`,'stroke-width':2,'stroke-dasharray':'7 5'});
+  // 60 saniyeden uzun kesintide cizgi kopar; ucuncu alan: 5 dakikalik mumdan gelen nokta.
+  ek('path',{d:c.map(([t,y],i)=>`${i&&t-c[i-1][0]<=(c[i-1][2]?330:60)?'L':'M'}${X(t).toFixed(1)} ${Y(y).toFixed(1)}`).join(''),fill:'none',stroke:'var(--mavi)','stroke-width':3,'stroke-linejoin':'round','stroke-linecap':'round'});
+  for(const e of isaret){const a=e.tur==='alis',x=X(Math.min(e.t,t1)),y=Y(e.fiyat??e.cikis),z=a?6:-6;ek('path',{d:`M${x} ${y-z}L${x+6} ${y+z}L${x-6} ${y+z}Z`,fill:`var(${a?'--su':'--tur'})`,stroke:'var(--k)','stroke-width':2,'paint-order':'stroke'})}
+  const [ts,ys]=c.at(-1);k.nabiz.style.transform=`translate(${X(ts)}px,${Y(ys)}px)`;
+  if(!k.acildi){k.acildi=true;oynat(svg,[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],1100);oynat(k.nabiz,[{opacity:0},{opacity:0,offset:.8},{opacity:1}],1100)}
+  // Sagdaki yazilar ust uste binmesin: yukaridan asagi en az 14 piksel ara; alta tasarsa hepsi yukari kayar.
+  const yazi=[['',ys,'fiyat'],...cizgiler].map(([ad,y,r])=>({m:`${ad?`${ad} `:''}${n(y,2)}`,y:Y(y),r})).sort((a,b)=>a.y-b.y);
+  yazi.forEach((x,i)=>{if(i)x.y=Math.max(x.y,yazi[i-1].y+15)});const tas=Math.max(0,yazi.at(-1).y-(H-alt));
+  for(const x of yazi)ek('text',{x:W-sag+8,y:x.y-tas+4,...(x.r==='fiyat'?{style:'fill:var(--y);font-size:16px'}:{})},x.m);
+  if(k.fare===null)return;
+  const p=c.reduce((a,b)=>Math.abs(X(b[0])-k.fare)<Math.abs(X(a[0])-k.fare)?b:a);ek('line',{x1:X(p[0]),x2:X(p[0]),y1:ust,y2:H-alt,stroke:'var(--s)'});
+  k.ipucu.hidden=false;k.ipucu.replaceChildren(`${n(p[1],2)} TL, ${ss(p[0])}`);k.ipucu.style.left=`${Math.max(0,Math.min(X(p[0])+10,W-k.ipucu.offsetWidth))}px`}
+const MIDAS={hazir:'Midas sayfana bağlı.',giris:"Midas'ta giriş yap.",gorunum:"Midas'ta grafik ve Pozisyonlar listesi görünen sayfayı aç (Portföy takibi ya da Aktif yatırım).",sekme:"Chrome'da Midas Atlas sayfasını aç.",yenile:'Midas sayfasını bir kez yenile.',eski:'Eklenti güncellendi: Chrome\'da chrome://extensions sayfasını aç, "Borsa botu - Midas formu" kutusundaki yenile okuna bas, sonra Midas sayfasını yenile.',eklenti:'Chrome eklentisi bağlı değil. Chrome açık ve "Borsa botu - Midas formu" eklentisi etkin olmalı.'};
+async function komut(g,b,hata='#hata'){b.disabled=true;$(hata).textContent='';
+  try{const c=await fetch(`/komut${location.search}`,{method:'POST',headers:{'content-type':'application/json','x-panel':'1'},body:JSON.stringify(g)});if(!c.ok)throw new Error(await c.text());return true}
+  catch(e){$(hata).textContent=e.message;return false}finally{b.disabled=false}}
+let g=null,kartIzi='';
+$('#oto').onclick=(e)=>{if(confirm(`Bot bundan sonra GERÇEK PARAYLA, sana sormadan ${hisseler.join(' ve ')} için alış ve satış emri gönderecek ve kendi emirlerini iptal edecek.\n\nDİKKAT: Bu kural eski kayıtlarda ZARAR etti, kazandırdığına dair kanıt yok.\n\nHisse başına en çok ${n(g.butce)} TL. Zarar ${n(g.zarar)} TL olunca yeni alış yapmaz.\nStop Midas'ta durmaz: bilgisayar, Chrome ya da internet giderse stop çalışmaz.\n\nDevam?`))komut({cevap:'oto'},e.target)};
+$('#kart').onclick=(e)=>komut({cevap:'kart'},e.target);$('#kapat').onclick=(e)=>komut({cevap:'kapat'},e.target);$('#sustur').onclick=(e)=>komut({cevap:'sustur'},e.target);
+let hisseler=[],emirSinir=0;
+// Ayar formlari: kullanici yazarken saniyelik yenileme girdileri ezmesin diye degisen form kaydedilene kadar doldurulmaz.
+const FORM={};
+function formKur(ad,topla,doldur,tamam){
+  const f=$(`#${ad}Form`),not=$(`#${ad}Not`),x=FORM[ad]={degisti:false,ciz:(v)=>{if(!x.degisti)doldur(f,v)}};
+  x.elle=()=>{x.degisti=true;not.textContent='Kaydedilmedi'};f.oninput=x.elle;
+  f.onsubmit=async(e)=>{e.preventDefault();if(await komut(topla(f),$(`#${ad}Kaydet`),`#${ad}Not`)){x.degisti=false;not.textContent=tamam}}}
+const koy=(i,v)=>{if(i.value!==String(v))i.value=v};
+const buyuk=(x)=>x.toLocaleUpperCase('en-US').trim();
+const SAAT=['ilkAlis','sonAlis','kapat','gunlukEmir'];
+formKur('saat',(f)=>({cevap:'saat',...Object.fromEntries(SAAT.map((k)=>[k,k==='gunlukEmir'?Number(f[k].value):f[k].value]))}),(f,v)=>{for(const k of SAAT)koy(f[k],v.saatler[k]);if(!$('#saatNot').textContent&&v.saatler.yarimGun)$('#saatNot').textContent='Bugün yarım gün: bot alış yapmaz, saatler sonraki gün geçerli olur.'},'Kaydedildi. Sen değiştirene kadar her gün geçerli.');
+let kac=2;
+function kacCiz(n){kac=n;for(const b of $('#kacHisse').children)b.setAttribute('aria-pressed',Number(b.dataset.n)===n);for(const i of [1,2,3]){const g=$('#hisseForm')[`h${i}`];g.parentElement.hidden=i>n;g.required=i<=n}}
+$('#kacHisse').onclick=(e)=>{const n=Number(e.target.dataset?.n);if(n){kacCiz(n);FORM.hisse.elle()}};
+formKur('hisse',(f)=>({cevap:'hisse',hisseler:Object.fromEntries([1,2,3].map((i)=>[i,i<=kac?buyuk(f[`h${i}`].value):'']))}),(f,v)=>{const h=v.ayarlar.hisseler;kacCiz(Object.keys(h).length);for(const i of [1,2,3])koy(f[`h${i}`],h[i]??'')},'Kaydedildi. Bot yeni hisselere geçiyor.');
+formKur('para',(f)=>({cevap:'para',butce:Number(f.butce.value),zarar:Number(f.zarar.value),stopTick:Number(f.stopTick.value),dusus:f.dusus.checked}),(f,{ayarlar:a})=>{for(const k of ['butce','zarar','stopTick'])koy(f[k],a[k]);f.dusus.checked=a.dusus},'Kaydedildi. Sen değiştirene kadar her gün geçerli.');
+formKur('korunan',(f)=>({cevap:'korunan',liste:f.liste.value.split(/[\s,;]+/).map(buyuk).filter(Boolean)}),(f,v)=>koy(f.liste,v.korunan.join(', ')),'Kaydedildi.');
+function sekme(ad){for(const b of $('#sekmeler').children)b.setAttribute('aria-selected',b.dataset.s===ad);for(const p of document.querySelectorAll('[data-p]'))p.hidden=p.dataset.p!==ad}
+$('#sekmeler').onclick=(e)=>{if(e.target.dataset?.s)sekme(e.target.dataset.s)};sekme('hisse');
+$('#tara').onclick=(e)=>komut({cevap:'tara'},e.target,'#taraHata');
+let taraIzi='';
+function ayarCiz(v){
+  const a=v.ayarlar;$('#saatler').hidden=!a;if(!a)return;const kilitli=Boolean(g&&(g.mod!=='kapali'||g.cekiliyor));
+  for(const x of Object.values(FORM))x.ciz(v);
+  $('#kilit').hidden=!kilitli||!$('[data-p=saat]').hidden;for(const x of ['hisse','para','korunan'])$(`#${x}Form fieldset`).disabled=kilitli;
+  $('#dususAd').textContent=`Son ${a.dususDk} dakikada %${n(a.dususYuzde,2)} düşen hissede alış yapma`;
+  $('#paraAcik').textContent=`En çok ${n(a.butce*Object.keys(a.hisseler).length)} TL kullanır. Zarar sınıra gelince o gün yeni alış yapmaz, eldekini satar. Stop: maliyetin ${a.stopTick} kademe altı.`;
+  const t=v.tarama;$('#tara').textContent=t.bekliyor?'Liste geliyor, 15 saniye kadar sürebilir':'Çok işlem gören hisseleri getir';$('#tara').disabled=t.bekliyor||kilitli;if(t.hata)$('#taraHata').textContent=t.hata;
+  $('#taraBolum').hidden=!t.l.length||kilitli;$('#taraNot').textContent=`${t.zaman?t.zaman.slice(0,10).split('-').reverse().join('.')+t.zaman.slice(10,16):''} listesi, hacim sırasıyla. Hangisinin kazandıracağını söylemez, yalnızca botun çalışıp çalışamayacağını gösterir.`;
+  const iz=JSON.stringify([t.l,kac]);if(iz===taraIzi)return;taraIzi=iz;
+  tablo($('#tarama'),['Hisse','Seç','Fiyat','Bugün','Lot','Durum'],t.l.map((x)=>({k:x.hisse,h:[x.hisse,'',n(x.fiyat,2),[isaretli(x.degisim).replace(/^([+−]?)/,'$1%'),x.degisim<0?'ek':'ar'],n(x.lot),[x.not||'uygun',x.engel?'ek':'s']]})),'Liste boş');
+  for(const x of t.l){const c=tablolar.get($('#tarama')).m.get(x.hisse).children[1];c.replaceChildren(el('span'),...(x.engel?[]:Array.from({length:kac},(_,i)=>{const b=el('button',i+1);b.type='button';b.title=`${x.hisse}: ${i+1}. hisse yap`;b.onclick=()=>{$('#hisseForm')[`h${i+1}`].value=x.hisse;FORM.hisse.elle();$('#hisseNot').textContent=`${x.hisse} ${i+1}. sıraya yazıldı. Kaydet'e basınca geçerli olur.`};return b})))}}
+const TG={yok:['Pencereyi aç, Telegram\'a kendin giriş yap. Şifren bota yazılmaz.',0],bilinmiyor:['Pencere kapalı, giriş yapıldığı henüz görülmedi. Pencereyi aç ve girişi tamamla.',0],kapali:['Giriş yapılmıştı, pencere şu an kapalı. Seans başlayınca bot kendisi açar.',1],sekme:['Pencerede Telegram kapalı. Yeniden aç.',0],giris:['Açılan pencerede QR kod var. Telefonda Telegram > Ayarlar > Cihazlar > Cihaz bağla ile okut.',0],sohbet:['Giriş tamam. Açılan bot sohbetinde Başlat\'a bas ve istediklerini tamamla. "Veri Terminali" düğmesi görününce hazır olur.',0],hazir:['Bağlı.',1]};
+let kurIzi='';
+function kurulumCiz(v){
+  const k=v.kurulum;$('#kurulum').hidden=!k;if(!k)return;const midas=g?.midas??k.midas??'eklenti',hs=Object.entries(v.ayarlar.hisseler);
+  const eksik=hs.some(([no])=>k.telegram[no]&&!TG[k.telegram[no]][1]);$('#kurulum').classList.toggle('eksik',eksik);if(eksik)$('#kurulum details').open=true;
+  $('#kurulumAd').textContent=eksik?'Başlamadan önce: Telegram girişini tamamla':'Kurulum ve bağlantılar';
+  const iz=JSON.stringify([k,midas,hs]);if(iz===kurIzi)return;kurIzi=iz;
+  const adim=(ad,tamam,yazi,...ek)=>{const d=el('div',undefined,'adim'),m=el('div'),u=el('div');u.append(el('span',tamam?'Tamam':'Bekliyor',tamam?'nokta tamam':'nokta'),ad);m.append(u,el('div',yazi,'s'));d.append(m,...ek);return d};
+  const l=hs.map(([no,h])=>{const [yazi,tamam]=TG[k.telegram[no]]??['Bakılıyor.',0];const b=el('button','Pencereyi aç');b.onclick=()=>komut({cevap:'pencere',no:Number(no)},b,'#kurHata');return adim(`${no}. Telegram hesabı (${h})`,tamam,yazi,...(k.telegram[no]==='hazir'?[]:[b]))});
+  const kop=el('button','Klasör yolunu kopyala');kop.onclick=async()=>{try{await navigator.clipboard.writeText(k.eklenti);kop.textContent='Kopyalandı'}catch{kop.textContent='Yolu elle seçip kopyala'}};
+  const eklentiVar=!['eklenti','eski'].includes(midas);
+  l.push(adim('Midas eklentisi (yalnızca gerçek emir için)',eklentiVar,midas==='eski'?MIDAS.eski:eklentiVar?'Bağlı.':`Kendi Chrome'unda chrome://extensions sayfasını aç, sağ üstten Geliştirici modu'nu aç, "Paketlenmemiş öğe yükle"ye bas ve şu klasörü seç: ${k.eklenti}`,...(eklentiVar||midas==='eski'?[]:[kop])));
+  l.push(adim('Midas sayfası (yalnızca gerçek emir için)',midas==='hazir',midas==='hazir'?`Bağlı. Sayfada her hisse için ayrı bir grafik açık olsun (${hs.length} hisse, ${hs.length} grafik), yoksa bot grafikler arasında gidip gelir.`:eklentiVar?`${MIDAS[midas]??midas} Görünümde ${hs.length} grafik, Pozisyonlar ve filtresiz Emir geçmişi olmalı.`:'Önce eklentiyi yükle.'));
+  $('#adimlar').replaceChildren(...l)}
+function gercekCiz(){
+  $('#gercek').hidden=!g;$('#dikkat').hidden=!g?.dikkat;$('#gercek').classList.toggle('oto',g?.mod==='oto');if(!g)return $('#mod').textContent='';
+  const oto=g.mod==='oto',acik=g.mod!=='kapali';$('#mod').textContent=oto?'Gerçek para, otomatik':acik?'Gerçek para, emir kartları':'Bot kapalı, emir vermiyor';$('#mod').className=acik?'acik':'';
+  $('#gDurum').textContent=oto?'Otomatik gönderim açık':acik?'Kartlar açık, "Emir ver"e sen basarsın':g.cekiliyor?'Kapanıyor, bekleyen alışlar iptal ediliyor':'Kapalı';
+  $('#dikkatYazi').textContent=g.dikkat??'';$('#midas').textContent=MIDAS[g.midas]??`Midas: ${g.midas}`;
+  $('#oto').hidden=oto;$('#oto').textContent='Otomatik gönder';$('#oto').className='ana';$('#kart').hidden=g.mod==='kart';$('#kart').textContent=oto?'Otomatiği bırak, kartlarla sür':'Emir kartlarını aç';$('#kapat').hidden=!acik;
+  $('#gMesaj').textContent=g.mesaj?`${ss(g.mesaj.t)} ${g.mesaj.metin}`:'';
+  const iz=JSON.stringify(g.kartlar);if(iz===kartIzi)return;kartIzi=iz;
+  $('#kartlar').replaceChildren(...g.kartlar.map((k)=>{const d=el('div',undefined,'emir');const ad=`${k.hisse}, ${n(k.lot)} lot, limit ${n(k.fiyat,2)} TL`;
+    if(k.tur==='iptal'){d.append(el('span',`İPTAL ET: ${ad} (${k.yon==='A'?'alış':'satış'}). Midas'ta kaldırınca bot kendisi görür.`));return d}
+    d.append(el('span',`${k.tur==='al'?'AL':'SAT'} ${ad}${k.neden?` (${k.neden})`:''}`));const b=el('button',k.form?'Formu yeniden hazırla':'Midas formunu hazırla');b.onclick=()=>komut({cevap:'hazirla',id:k.id},b);d.append(b);return d}))}
+function skorCiz(v){
+  const s=$('#skor'),x=g?g.kar+g.acikKar:0;s.className=!g?'':Math.abs(x)<.005?'sifir':x>0?'poz':'neg';$('#skorYan').hidden=!g;
+  $('#skorAd').textContent=g?'Bugünkü gerçek kâr/zarar':'Seans';$('#skorAlt').textContent=g?'':v.calisiyor?'Bot veriyi bekliyor.':"İş günleri 09:50'de kendisi başlar.";
+  document.title=g?`${isaretli(x)} TL, Piyasa yapıcı`:'Piyasa yapıcı';
+  if(!g)return sayac($('#gToplam'),v.calisiyor?'Açılıyor':'Kapalı');
+  para('#gToplam',x);para('#gKar',g.kar);para('#gAcik',g.acikKar);sayac($('#gSatis'),n(g.satis));sayac($('#gEmir'),`${n(g.gonderilen)}${emirSinir?` / ${n(emirSinir)}`:''}`);
+  $('#gYol').style.transform=`translateX(${-100+100*Math.min(1,emirSinir?g.gonderilen/emirSinir:0)}%)`}
+let gorulen=null; // gercek islemler: ilk acilista eskiler sessizce sayilir, sonra gelen her islem oynar
+function yeniIslemler(l){
+  const yeni=gorulen?l.filter((x)=>!gorulen.has(x.k)):[];gorulen=new Set(l.map((x)=>x.k));
+  for(const h of hisseler){const x=l.find((y)=>y.e.hisse===h)?.e,k=kart(h);const m=x?`${x.tur==='alis'?'Aldı':'Sattı'} ${n(x.lot)} lot, ${n(x.fiyat??x.cikis,2)}`:'';if(k.sonIslem.textContent!==m)k.sonIslem.textContent=m}
+  yeni.slice(0,4).reverse().forEach(({e},i)=>{const k=kartlar.get(e.hisse);if(k)oynat(k.sonIslem,[{transform:'scale(.4) rotate(-8deg)',opacity:0},{transform:'scale(1.18) rotate(2deg)',opacity:1,offset:.55},{transform:'none'}],520);
+    if(e.kar===undefined||SAKIN.matches)return;const u=el('div',isaretli(e.kar),'ucan');u.setAttribute('aria-hidden','true');$('#skor').append(u);
+    oynat(u,[{opacity:0,transform:'translateY(46px) scale(.6)'},{opacity:1,transform:'translateY(0) scale(1.15)',offset:.18},{opacity:1,transform:'translateY(-6px) scale(1)',offset:.65},{opacity:0,transform:'translateY(-44px)'}],2100,{delay:i*260,fill:'both'}).onfinish=()=>u.remove()})}
+function anahtarla(l){const say={};return l.toReversed().map((e)=>{const a=[e.saat,e.hisse,e.tur,e.fiyat??e.cikis,e.lot].join('|');say[a]=(say[a]??0)+1;return{k:`${a}|${say[a]}`,e}}).reverse()}
+function ciz(v){
+  g=v.gercek;hisseler=v.hisseler;emirSinir=v.saatler?.gunlukEmir??0;gercekCiz();skorCiz(v);ayarCiz(v);kurulumCiz(v);document.body.classList.remove('kopuk');
+  sayac($('#saat'),v.saat);$('#uyari').textContent=v.calisiyor?v.uyari.join(', '):'';
+  for(const [h,x] of kartlar)if(!v.hisseler.includes(h)){tablolar.delete(x.tablo);x.kok.remove();kartlar.delete(h)}
+  const gercekler=anahtarla(v.olaylar.filter((e)=>e.gercek)),sanallar=anahtarla(v.olaylar.filter((e)=>!e.gercek));
+  v.hisseler.forEach((h,i)=>{const s=g?.hal[h];const acik=g&&(g.mod!=='kapali'||g.cekiliyor);const k=kart(h);if(!k.kok.isConnected){k.kok.style.cssText=`--i:${i+2};--h:var(${['--sari','--pembe','--mor'][i%3]})`;$('#hisseler').append(k.kok)}
+    const c=v.cizgi[h]??[],f=c.at(-1)?.[1]??null;k.kok.classList.toggle('bos',!s);k.bos.textContent=v.calisiyor?'Veri bekleniyor.':'Seans açılınca fiyat, emirler ve grafik burada akar.';
+    sayac(k.fiyat,f===null?'':n(f,2));k.teklif.textContent=s?.son?`Alış ${n(s.son.alis,2)}, satış ${n(s.son.satis,2)}`:s?'veri yok':'';
+    if(f!==null&&k.onceki!==null&&f!==k.onceki){const y=f>k.onceki;k.ok.textContent=y?'▲':'▼';oynat(k.ok,[{transform:`translateY(${y?16:-16}px)`,opacity:0},{transform:'none',opacity:1}],450);oynat(k.bant,[{backgroundColor:y?'#5fe3ae':'#ff8d7d'},{backgroundColor:getComputedStyle(k.bant).backgroundColor}],900)}else if(f===null)k.ok.textContent='';k.onceki=f;
+    if(!s)return;k.durum.textContent=`${acik?s.durum||'hazırlanıyor':'Bot kapalı'}, ${s.lot?`${acik?'':'bot durduğunda '}elde ${n(s.lot)} lot, maliyet ${n(s.maliyet,2)}`:acik?'elde mal yok':'emir yok'}`;
+    const say={};tablo(k.tablo,['Emir','Fiyat','Lot','Önümde','Sıram'],s.emirler.map((e)=>{const a=`${e.yon}${e.fiyat}`;say[a]=(say[a]??0)+1;return{k:`${a}|${say[a]}`,h:[[e.yon==='A'?'Alış':'Satış',`hap ${e.yon==='A'?'A':'S'}`],n(e.fiyat,2),n(e.lot),e.ondeki===null?'bilinmiyor':n(e.ondeki),[e.iptal?'çekiliyor':e.bekliyor?'gönderilecek':e.oran===null?'-':e.oran>.95?'en arkada':`ilk %${Math.max(1,Math.round(e.oran*100))}`,'',e.iptal||e.bekliyor?null:e.oran]]}}),'Emir yok');
+    const iz=JSON.stringify(s.kararlar);if(iz!==k.kararIzi){k.kararIzi=iz;k.karar.replaceChildren(...(s.kararlar.length?s.kararlar.toReversed().map((x)=>{const l=el('li');l.append(el('b',ss(x.t)),x.metin);return l}):[el('li','Henüz yok')]))}
+    k.son={s,c,olaylar:gercekler.filter((x)=>x.e.hisse===h).map((x)=>x.e)};grafik(k)});
+  yeniIslemler(gercekler);
+  tablo($('#gunler'),['Gün','Satış','Hisseler','Kâr/zarar'],(v.gunler??[]).map((x)=>({k:x.gun,h:[x.gun.split('-').reverse().join('.'),n(x.satis),Object.entries(x.hisseler).map(([h,k])=>`${h} ${isaretli(k)}`).join(', '),[`${isaretli(x.kar)} TL`,x.kar<=-.005?'ek':x.kar>=.005?'ar':'s']]})),'Henüz gerçek satış yok');
+  tablo($('#yaris'),['Kural','Alış','Satış','Kâr (eldeki dahil)'],v.yaris.map((x)=>({k:x.ad,h:[x.ad,n(x.alis),n(x.satis),[`${isaretli(x.kar)} TL`,x.kar<0?'ek':x.kar>0?'ar':'']]})),'Seans açılınca başlar');
+  for(const [id,l,bos] of [['#olay',gercekler,'Henüz gerçek işlem yok'],['#sanal',sanallar,'Henüz yok']])
+    tablo($(id),['Saat','Hisse','İşlem','Lot','Fiyat','Kâr','Neden'],l.slice(0,40).map(({k,e})=>({k,h:[e.saat,e.hisse,[e.tur==='alis'?'Alış':'Satış',`hap ${e.tur==='alis'?'A':'S'}`],n(e.lot),n(e.fiyat??e.cikis,2),e.kar===undefined?'':[isaretli(e.kar),e.kar<=-.005?'ek':e.kar>=.005?'ar':'s'],e.neden??'']})),bos);
+}
+(async function dongu(){try{ciz(await(await fetch(`/veri${location.search}`)).json())}catch{$('#uyari').textContent='Bot kapalı ya da yanıt vermiyor. Ekrandaki rakamlar eski olabilir.';document.body.classList.add('kopuk');document.title='Bot yanıt vermiyor'}setTimeout(dongu,1000)})();
+</script></html>

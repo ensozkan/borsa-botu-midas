@@ -1,0 +1,16 @@
+{
+  "adresKalibi": "deneme/sayfa.html",
+  "ondalik": ",",
+  "aralikMs": 1000,
+  "donmaSn": { "derinlik": 30, "akdAlan": 300, "akdSatan": 300 },
+  "alanlar": { "hisse": "#hisse", "son": "#son" },
+  "tablolar": {
+    "derinlik": {
+      "kap": "#derinlik tbody", "satir": "tr",
+      "ondalik": { "alisLot": ".", "satisLot": "." },
+      "sutunlar": { "alisEmir": 0, "alisLot": 1, "alisFiyat": 2, "satisFiyat": 3, "satisLot": 4, "satisEmir": 5 }
+    },
+    "akdAlan": { "kap": "#alan tbody", "satir": "tr", "ondalik": { "yuzde": "." }, "sutunlar": { "kurum": 0, "lot": 1, "yuzde": 2, "maliyet": 3 } },
+    "akdSatan": { "kap": "#satan tbody", "satir": "tr", "ondalik": { "yuzde": "." }, "sutunlar": { "kurum": 0, "lot": 1, "yuzde": 2, "maliyet": 3 } }
+  }
+}

@@ -1,0 +1,89 @@
+<!doctype html><meta charset=utf-8><title>Sahte Midas</title>
+<button data-gtm-handle=global-search-open aria-label=Arama>Ara</button>
+<div data-widget-id=w1><button data-chart-instrument-trigger=true id=grafik></button>
+<button data-gtm-handle=chart-buy data-gtm-asset-vertical=tr-stock>Al</button><button data-gtm-handle=chart-sell data-gtm-asset-vertical=tr-stock>Sat</button>
+<div id=cizgiler></div></div><div data-widget-id=w2 id=poz></div>
+<div data-widget-id=w3 id=gecmis></div>
+<div id=kat></div>
+<script>
+const F = { FORTE: 88.15, TRALT: 34.56, ORNEK: 22.7 }, ELDE = { FORTE: 0, TRALT: 50, ORNEK: 300 };
+const EMIR = JSON.parse(sessionStorage.emir ?? '[]'); // sayfa yenilenince kalmasi istenenler
+window.dolum = true; window.iptalSayisi = 0; window.kapatildi = 0;
+window.gerceklestir = (hh, ad, kac) => { const e = EMIR.find((x) => x.h === hh && x.ad === ad); const n = kac ?? e.lot; ELDE[hh] += ad === 'Limit alış' ? n : -n; e.lot -= n; if (!e.lot) EMIR.splice(EMIR.indexOf(e), 1); ciz(); };
+window.elde = (hh, n) => { ELDE[hh] = n; ciz(); };
+window.durumu = () => JSON.stringify([ELDE, EMIR]);
+window.gonderildi = 0; window.bozuk = null;
+let h = 'FORTE', d = null;
+const tl = (x) => '₺' + String(x).replace('.', ',');
+const $ = (q) => document.querySelector(q);
+// Emir gecmisi: [no, hisse, ad, lot, fiyat, durum]; satir Midas'taki gibi iki parca. window.gecmisYok: modul acik degil.
+const GECMIS = [];
+const gecmisCiz = () => {
+  for (const e of EMIR) if (!GECMIS.some((x) => x.e === e)) GECMIS.unshift({ e, no: GECMIS.length, h: e.h, ad: e.ad, lot: e.lot, f: e.f });
+  for (const x of GECMIS) x.durum = EMIR.includes(x.e) ? 'Bekliyor' : x.e.lot ? 'İptal edildi' : 'Gerçekleşti';
+  const n = new Date(), z = `${n.getDate()} Ara, ${n.toTimeString().slice(0, 8)}`;
+  $('#gecmis').innerHTML = window.gecmisYok ? '' : `<button data-gtm-handle=recent-orders-asset-filter-open>Emir geçmişi</button>${window.gecmisFiltre ? '<button data-gtm-handle=recent-orders-asset-filter-clear>x</button>' : ''}`
+    + GECMIS.map((x) => `<div data-slot=split-table-row data-row-id=id-${x.no}><div data-column-id=symbol>${x.h}</div></div><div data-slot=split-table-row data-row-id=id-${x.no}><div data-column-id=status>${x.durum}</div><div data-column-id=orderType>Limit</div><div data-column-id=side>${/alış/.test(x.ad) ? 'Alış' : 'Satış'}</div><div data-column-id=quantity>${x.lot}</div><div data-column-id=price>${tl(x.f)}</div><div data-column-id=createdAt>${z}</div></div>`).join('')
+    + '<div data-slot=split-table-row data-row-id=dun><div data-column-id=symbol>TRALT</div><div data-column-id=createdAt>99 Ara, 10:00:00</div></div>';
+};
+const ciz = () => { gecmisCiz(); $('#grafik').textContent = h + tl(F[h]) + '₺0,20 (%0,23)';
+  const l = Object.entries(ELDE).filter(([, n]) => n);
+  $('#poz').innerHTML = 'Pozisyonlar' + l.map(([k]) => `<div data-slot=split-table-row data-row-id=position:${k}><div data-slot=split-table-cell data-column-id=symbol><span>${k}</span></div></div>`).join('')
+    + (window.kapaliGrup ? '' : l.map(([k, n]) => `<div data-slot=split-table-row data-row-id=position:${k}><div data-slot=split-table-cell data-column-id=quantity>${n.toLocaleString('tr-TR')}</div><div data-slot=split-table-cell data-column-id=averageCost>${tl(F[k])}</div></div>`).join(''));
+  if (window.kapaliGrup) $('#poz').innerHTML = 'Pozisyonlar BIST Hisseleri 2';
+  $('#cizgiler').innerHTML = (ELDE[h] ? `<div><div><span>${ELDE[h]}</span><span>-%0,40</span><button data-gtm-handle=chart-position-close>x</button></div><span>${F[h]}</span></div>` : '')
+    + EMIR.map((e, i) => (e.h === h ? `<div><div><span>${e.lot.toLocaleString('tr-TR')}</span><span>${e.ad}</span><button data-gtm-handle=chart-order-cancel data-i=${i}>x</button></div><span>${tl(e.f).slice(1)}</span></div>`.repeat(window.cift ? 2 : 1) : '')).join('');
+  for (const b of document.querySelectorAll('[data-gtm-handle=chart-order-cancel]')) b.onclick = () => { window.iptalSayisi++; if (window.iptalTakili) return; const e = EMIR[b.dataset.i]; setTimeout(() => { if (EMIR.includes(e)) EMIR.splice(EMIR.indexOf(e), 1); ciz(); if (window.hayalet && !document.querySelector('[data-gtm-handle=chart-order-cancel]')) $('#cizgiler').innerHTML += `<div><div><span>${e.lot}</span><span>${e.ad}</span><button data-gtm-handle=chart-order-cancel>x</button></div><span>${tl(e.f).slice(1)}</span></div>`; }, 150); };
+  const c = $('[data-gtm-handle=chart-position-close]'); if (c) c.onclick = () => { window.kapatildi++; };
+};
+ciz();
+$('[data-gtm-handle=global-search-open]').onclick = () => {
+  $('#kat').innerHTML = '<div role=dialog><input data-gtm-handle=global-search-input-focus><div id=son></div></div>';
+  const i = $('#kat input');
+  i.oninput = () => setTimeout(() => {
+    const ara = i.value; $('#son').innerHTML = '';
+    for (const [k, tur, borsa] of [[ara, 'warrants', 'BIST'], [ara, 'stocks-and-etfs', 'NASDAQ'], [ara, 'stocks-and-etfs', 'BIST'], ['F' + ara + ' 01/27', 'futures', 'BIST']]) {
+      if (!F[ara]) continue;
+      const x = document.createElement('div');
+      x.dataset.gtmHandle = 'global-search-result-select'; x.dataset.value = `assets-${tur}:1`;
+      x.innerHTML = `<h3>${k}</h3><p>${borsa} • Şirket</p>`;
+      x.onclick = () => { h = tur === 'stocks-and-etfs' && borsa === 'BIST' ? ara : 'YANLIS'; F.YANLIS = 1; $('#kat').innerHTML = ''; setTimeout(ciz, 150); };
+      $('#son').append(x);
+    }
+  }, 150);
+};
+const kutu = (ad, v, mod) => `<div data-slot=${mod ? 'multi-mode-number-input' : 'number-input'}>${mod ? `<button type=button data-gtm-handle=multi-mode-input-cycle><span>${ad}</span></button>` : `<label title="${ad}">${ad}</label>`}<input data-ad="${ad}" value="${v}"></div>`;
+window.formAc = (yon, hisse = h) => { d = { yon, hisse, tip: 'Limit emri', adet: '', fiyat: tl(F[hisse]), stop: tl((F[hisse] * 0.99).toFixed(1)), zd: false, liste: false }; form(); };
+function form() {
+  const stop = d.tip === 'Kâr al zarar durdur';
+  const p = d.yon === 'buy' ? 'sell' : 'buy';
+  $('#kat').innerHTML = `<div data-slot=order-popover-portal-root><button data-gtm-handle=order-popover-close>X</button><h2 data-slot=floating-popover-title>${d.hisse}</h2>
+  <form novalidate><button type=button role=combobox id=order-type-select>${d.tip}</button><div id=liste></div>
+  <div role=tabpanel data-state=inactive id=r-content-${p}></div><div role=tabpanel data-state=active id=r-content-${d.yon}>
+  ${stop ? '' : kutu('Limit fiyatı', d.fiyat)}${kutu('Adet', d.adet, 1)}<span>${d.yon === 'sell' ? `${ELDE[d.hisse] - EMIR.filter((e) => e.h === d.hisse && e.ad !== 'Limit alış').reduce((t, e) => t + e.lot, 0)} adet satılabilir` : ''}</span>
+  ${stop ? `<button type=button data-gtm-handle=order-take-profit-toggle data-state=off>Kâr al</button><button type=button data-gtm-handle=order-stop-loss-toggle data-state=${d.zd ? 'on' : 'off'}>Zarar durdur</button>${d.zd ? kutu('Zarar durdurma fiyatı', d.stop, 1) + kutu('Zarar oranı', '-%1,02') : ''}` : ''}
+  <button type=submit data-gtm-handle=order-submit ${d.adet ? '' : 'disabled'}>Emir ver</button></div></form></div>`;
+  $('form').onsubmit = (e) => { e.preventDefault(); window.gonderildi++; const x = d, n = Number(x.adet);
+    if (window.onayIster) { $('#kat').innerHTML = '<div role=dialog>Emri onayla</div>'; return; }
+    if (window.takili) return;
+    if (window.redMetni) { $('#liste').innerHTML = `<div role=alert>${window.redMetni}</div>`; return; }
+    setTimeout(() => { if (!window.formKalir) $('#kat').innerHTML = '';
+      const f = Number((x.tip === 'Limit emri' ? x.fiyat : x.stop).replace('₺', '').replace(',', '.'));
+      const ad = x.yon === 'buy' ? 'Limit alış' : x.tip === 'Limit emri' ? 'Limit satış' : 'Stop satış';
+      EMIR.push({ h: x.hisse, lot: n, ad, f });
+      if (ad !== 'Stop satış' && window.dolum) gerceklestir(x.hisse, ad);
+      ciz(); }, 200); };
+  $('[data-gtm-handle=order-popover-close]').onclick = () => { if (window.kapanmaz) return; d = null; $('#kat').innerHTML = ''; };
+  $('#order-type-select').onclick = () => {
+    for (const t of d.yon === 'buy' ? ['Piyasa emri', 'Limit emri', 'Stop emri'] : ['Piyasa emri', 'Limit emri', 'Kâr al zarar durdur', 'İz süren stop emir']) {
+      const o = document.createElement('div'); o.setAttribute('role', 'option'); o.textContent = t; o.onpointermove = () => { o.uzerinde = 1; }; o.onclick = () => { if (o.uzerinde) { d.tip = t; form(); } }; $('#liste').append(o);
+    }
+  };
+  if (stop) $('[data-gtm-handle=order-stop-loss-toggle]').onclick = () => { d.zd = !d.zd; form(); };
+  for (const i of document.querySelectorAll('form input')) i.oninput = () => {
+    if (window.bozuk === i.dataset.ad) i.value = '1';
+    if (i.dataset.ad === 'Adet') { d.adet = i.value; $('[type=submit]').disabled = !i.value; } else { i.value = '₺' + i.value.replace('₺', ''); if (i.dataset.ad === 'Limit fiyatı') d.fiyat = i.value; if (i.dataset.ad === 'Zarar durdurma fiyatı') d.stop = i.value; }
+  };
+}
+for (const y of ['buy', 'sell']) $(`[data-gtm-handle=chart-${y}]`).onclick = () => setTimeout(() => formAc(y), 150);
+</script>

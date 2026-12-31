@@ -1,0 +1,57 @@
+{
+  "adresKalibi": "7k2v9x1r0z8t4m3n5p7w.com",
+  "ondalik": ",",
+  "aralikMs": 1000,
+  "hisseSec": "selectSearchSymbol",
+  "hisseGit": "navigateToSymbol",
+  "gecisBekleMs": 1500,
+  "grafik": { "iste": "loadChartForSymbol" },
+  "gorunum": { "kapali": "#terminalMode[hidden]", "ac": "#detailFullscreenBtn" },
+  "oturum": { "sayac": "#tgTimerText", "bitti": "#offlineOverlay", "yenile": "#offlineTelegramBtn", "baglan": "#offlineRetryBtn" },
+  "kesintiBekleSn": 65,
+  "mini": { "sohbet": "https://web.telegram.org/k/#@ucretsizderinlikbot", "dugme": ".new-message-bot-commands.is-view", "yazi": "Veri Terminali" },
+  "seans": { "acilis": "10:00:00" },
+  "onay": { "sayfa": "https://web.telegram.org/", "baslik": "Veri Terminali", "metinler": [
+    { "aciklama": "Bu web uygulamasını başlatmak için web sitesine bağlanacaksınız.", "dugme": "Başlat" },
+    { "aciklama": "To launch this web app, you will connect to its website.", "dugme": "Launch" }
+  ] },
+  "azamiGecikmeSn": 120,
+  "donmaSn": { "derinlik": 30, "akdAlan": 300, "akdSatan": 300 },
+  "beklenen": { "#akdPeriodLabel": "Bugün", "#akdTimeLabel": "Saat Seç" },
+  "alanlar": {
+    "hisse": "#terminalMode #symbolDisplay",
+    "son": "#terminalMode #lastPrice",
+    "saat": "#terminalMode #lastTradeTime",
+    "tavan": "#tmCeil",
+    "taban": "#tmFloor",
+    "ortalama": "#tmAvg"
+  },
+  "istegeBagli": { "endeks": "#terminalMode .tg-idx-item[data-idx-key=\"XU100\"] .tg-idx-price" },
+  "tablolar": {
+    "derinlik": {
+      "kap": "#terminalMode #depthContent", "satir": ".depth-row",
+      "ondalik": { "alisLot": "yerel", "satisLot": "yerel" },
+      "sutunlar": { "alisEmir": 0, "alisLot": 1, "alisFiyat": 2, "satisFiyat": 3, "satisLot": 4, "satisEmir": 5 }
+    },
+    "islemler": {
+      "kap": "#terminalMode #tradesContent", "satir": ".trades-row",
+      "ondalik": { "lot": "yerel" },
+      "sutunlar": { "saat": 0, "fiyat": 1, "lot": 2, "alan": 3, "satan": 4, "yon": "@class" }
+    },
+    "akdAlan": {
+      "kap": "#akdTableContent .akd-section:has(.akd-card-head.buyers)", "satir": ".akd-row",
+      "ondalik": { "yuzde": "." },
+      "sutunlar": { "kod": "@data-code", "kurum": 1, "lot": 2, "maliyet": 3, "yuzde": 4 }
+    },
+    "akdSatan": {
+      "kap": "#akdTableContent .akd-section:has(.akd-card-head.sellers)", "satir": ".akd-row",
+      "ondalik": { "yuzde": "." },
+      "sutunlar": { "kod": "@data-code", "kurum": 1, "lot": 2, "maliyet": 3, "yuzde": 4 }
+    },
+    "takas": {
+      "kap": "#takasTableContent .takas-table tbody", "satir": "tr",
+      "ondalik": { "yuzde": "." },
+      "sutunlar": { "kurum": 1, "lot": 2, "yuzde": 3 }
+    }
+  }
+}

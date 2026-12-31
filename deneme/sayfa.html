@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><title>Deneme veri ekranı (uydurma veri)</title>
+<style>body{font:14px system-ui;margin:24px}table{border-collapse:collapse;margin:12px 0}td,th{padding:4px 12px;text-align:right;border-bottom:1px solid #ccc}</style>
+<h1><span id="hisse">DENEM</span> <span id="son"></span></h1>
+<p>Bu sayfadaki veriler uydurmadır, yalnızca okuyucuyu denemek içindir.</p>
+<table id="derinlik"><thead><tr><th>Emir<th>Lot<th>Alış<th>Satış<th>Lot<th>Emir</thead><tbody></tbody></table>
+<table id="alan"><thead><tr><th>Alan<th>Lot<th>%<th>Maliyet</thead><tbody></tbody></table>
+<table id="satan"><thead><tr><th>Satan<th>Lot<th>%<th>Maliyet</thead><tbody></tbody></table>
+<script>
+const f=(x,h=0)=>x.toLocaleString('tr-TR',{minimumFractionDigits:h,maximumFractionDigits:h});
+const g=(x,h=0)=>x.toLocaleString('en-US',{minimumFractionDigits:h,maximumFractionDigits:h});
+const r=(a,b)=>Math.floor(a+Math.random()*(b-a));
+const satir=(h)=>`<tr>${h.map(x=>`<td>${x}</td>`).join('')}</tr>`;
+let orta=1234; // 123,40 TL, adim 0,10
+function ciz(){
+  orta=Math.min(1400,Math.max(1100,orta+r(-1,2)));
+  document.querySelector('#son').textContent=f(orta/10,2);
+  document.querySelector('#derinlik tbody').innerHTML=[...Array(10)].map((_,i)=>satir([r(1,90),g(r(100,90000)),f((orta-i)/10,2),f((orta+1+i)/10,2),g(r(100,90000)),r(1,90)])).join('');
+  for(const id of ['alan','satan'])document.querySelector(`#${id} tbody`).innerHTML=['Kurum A','Kurum B','Kurum C','Kurum D','Kurum E'].map((k,i)=>satir([k,f(r(1e5,2e6)),'%'+g(25-i*4+Math.random(),2),f(orta/10+Math.random(),2)+'₺'])).join('');
+}
+ciz();window.zamanlayici=setInterval(ciz,500);
+</script></html>
