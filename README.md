@@ -6,6 +6,10 @@ her şey panelden yönetiliyor, kod bilmene ya da dosya düzenlemene gerek yok
 
 > **baştan söyleyeyim:** bu yatırım tavsiyesi değil, kendi deneme projem. para kazandırdığına dair bi kanıtım yok, kaybettirebilir de. gerçek emri açarsan kendi paranla risk alırsın, sorumluluk sende
 
+## ücretli mi
+
+hayır, tamamen ücretsiz. bot bedava, Veri Terminali'ni kullanmak ücretsiz, Midas da BIST'te alış satıştan komisyon almıyor. yani bu botu kullanmak için kimseye para ödemiyorsun
+
 ## ne lazım
 
 - Windows bilgisayar
