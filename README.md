@@ -1,6 +1,6 @@
 # borsa-botu-midas
 
-selam, bu BIST için kendime yaptığım piyasa yapıcı bot. seçtiğin 1-3 hissede sürekli alış ve satış emri bekletiyor, aradaki küçük farktan kazanmaya çalışıyor. fiyatı ve kademeleri telegramdaki Veri Terminali'nden okuyor, istersen emirleri de Midas üzerinden kendisi gönderiyor
+BIST için kendime yaptığım piyasa yapıcı bot. seçtiğin 1-3 hissede sürekli alış ve satış emri bekletiyor, aradaki küçük farktan kazanmaya çalışıyor. fiyatı ve kademeleri telegramdaki Veri Terminali'nden okuyor, istersen emirleri de Midas üzerinden kendisi gönderiyor
 
 her şey panelden yönetiliyor, kod bilmene ya da dosya düzenlemene gerek yok
 
