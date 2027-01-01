@@ -1,7 +1,7 @@
 // Testler icin: gecici proje kopyasi + sahte Telegram + sahte Veri Terminali. Asil profile ve kayitlara dokunmaz.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
@@ -43,8 +43,8 @@ writeFileSync('piyasa-yapici/ayar.json', JSON.stringify(a));
 const { calistir } = await import(pathToFileURL(path.resolve('piyasa-yapici/canli.js')));
 process.exit(await calistir({ site: 'sahte', herGun: true, port: ${port}, midasPort: 0, wifiVar: false }));`;
 
-/** hisseler: hesap no -> hisse. Butun hisseler okunmaya baslayinca doner. */
-export async function dunyaKur(t, port, hisseler, { devre = false } = {}) {
+/** hisseler: hesap no -> hisse. girisli: Telegram girisi daha once gorulmus hesaplar; yalnizca 1. hesap girissiz baslayabilir. Girisli hisseler okunmaya baslayinca doner. */
+export async function dunyaKur(t, port, hisseler, { devre = false, girisli = Object.keys(hisseler) } = {}) {
   const kok = mkdtempSync(path.join(os.tmpdir(), 'borsa-test-'));
   const sun = async (govde) => {
     const s = http.createServer((_, c) => c.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(govde));
@@ -66,6 +66,8 @@ export async function dunyaKur(t, port, hisseler, { devre = false } = {}) {
     gorunum: { kapali: '#yok', ac: '#yok' }, oturum: { sayac: '#sayac', bitti: '#bitti', yenile: '#yenile', baglan: '#baglan' },
     onay: { ...asil.onay, sayfa }, mini: { ...asil.mini, sohbet: `${sayfa}#@bot` } }));
 
+  mkdirSync(path.join(kok, 'piyasa-yapici', 'veri'), { recursive: true });
+  writeFileSync(path.join(kok, 'piyasa-yapici', 'veri', 'girisler.json'), JSON.stringify(girisli));
   const profil = (n) => path.join(kok, n === 1 ? 'profil' : `profil${n}`);
   const d = { kok, kayit: '' };
   d.bot = spawn(process.execPath, ['--input-type=module', '-e', kod(port, hisseler)], { cwd: kok });
@@ -92,6 +94,6 @@ export async function dunyaKur(t, port, hisseler, { devre = false } = {}) {
     try { return await s.calistir(fn); } finally { s.kapat(); }
   };
   d.artar = async (h, ne, sn = 40) => { const once = await d.okuma(h); return d.olana(ne, async () => await d.okuma(h) > once + 5, sn); };
-  for (const h of Object.values(hisseler)) await d.olana(`${h} okunur`, async () => await d.okuma(h) > 5, 40);
+  for (const [no, h] of Object.entries(hisseler)) if (no === '1' || girisli.includes(no)) await d.olana(`${h} okunur`, async () => await d.okuma(h) > 5, 40);
   return d;
 }

@@ -23,7 +23,8 @@ import { HESAPLAR, gunSonuclari, hisseDogrula, hisseListesi, paraDogrula } from 
 import { GercekMasa } from './gercek.js';
 import { telegramAc, telegramDurumu } from './kurulum.js';
 import { saatDogrula, saatSn } from './saat.js';
-import { panelSunucusu } from './sunucu.js';
+import { komutAyikla, panelSunucusu } from './sunucu.js';
+import { UzakYayin } from './uzak/yayin.js';
 import { motorKur } from './yaris.js';
 
 const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -108,8 +109,15 @@ export async function calistir({ site = 'veri-terminali', herGun = false, port =
   const ayarYaz = (y) => { guvenliYaz(ayarDosyasi, JSON.stringify({ hisseler: izlenen, para, ...y })); delete durum.uyari.ayar; };
   const kapaliyken = (is) => (gercek ? gercek.kapaliyken(is) : is());
 
+  /** Fiyat biliniyorsa (canli ya da son hacim listesinden) butce en az bir parcaya yetmeli. */
+  function butceYeter(h, butce) {
+    const fiyat = cizgi[h]?.at(-1)?.[1] ?? tarama.son?.satirlar.find((x) => x.hisse === h)?.fiyat;
+    if (fiyat > 0 && Math.floor(butce / fiyat) < ayar.kote.parca) throw new Error(`${h} için bütçe yetmiyor: fiyatı ${fiyat.toLocaleString('tr-TR')} TL, hisse başına en az ${Math.ceil(fiyat * ayar.kote.parca).toLocaleString('tr-TR')} TL gerekir.`);
+  }
+
   function paraKur({ cevap, ...y }) {
     paraDogrula(y, Object.keys(izlenen).length);
+    for (const h of Object.values(izlenen)) butceYeter(h, y.butce);
     ayarYaz({ para: y });
     para = y;
     paraUygula();
@@ -119,7 +127,9 @@ export async function calistir({ site = 'veri-terminali', herGun = false, port =
   /** Elde sanal mal varsa o anki alistan satilir. Gercek mali ya da emri olan hisse birakilmaz. */
   function hisseKur({ hisseler }) {
     const yeni = hisseDogrula(hisseler, korunan);
+    for (const no of Object.keys(yeni)) if (girisYok(no)) throw new Error(girisNeden(no));
     paraDogrula(para, Object.keys(yeni).length);
+    for (const h of Object.values(yeni)) if (!Object.values(izlenen).includes(h)) butceYeter(h, para.butce);
     const birakilan = Object.values(izlenen).filter((h) => !Object.values(yeni).includes(h));
     const kalan = gercek ? null : existsSync(gercekDosya) ? new Map(oku(gercekDosya).motor.stok) : new Map();
     const dolu = birakilan.find((h) => (gercek ? gercek.mesgul(h) : kalan.get(h)?.lot));
@@ -151,10 +161,15 @@ export async function calistir({ site = 'veri-terminali', herGun = false, port =
   const listeDosyasi = path.join(klasor, 'hisse-listesi.json');
   const tarama = { istek: false, hata: null, son: null };
   try { if (existsSync(listeDosyasi)) tarama.son = oku(listeDosyasi); } catch { /* bir sonraki listede duzelir */ }
+  function taraEngeli() {
+    if (!motor) return 'Liste yalnızca seans açıkken alınır. Hisse kodunu elle yazabilirsin.';
+    if (gercek?.acik) return 'Gerçek gönderim açıkken liste alınmaz: bot birkaç saniye fiyatı göremez.';
+    return Object.values(izlenen).some(veriVar) ? null : 'Liste için önce en az bir hissenin fiyatı gelmeli.';
+  }
   function taraIste() {
-    if (!motor) throw new Error('Liste yalnızca seans açıkken alınır. Hisse kodunu elle yazabilirsin.');
-    if (gercek?.acik) throw new Error('Gerçek gönderim açıkken liste alınmaz: bot birkaç saniye fiyatı göremez.');
-    Object.assign(tarama, { istek: true, hata: null });
+    const engel = taraEngeli();
+    if (engel) throw new Error(engel);
+    Object.assign(tarama, { istek: true, istekT: Date.now(), hata: null });
   }
   async function taramaYap(sekme) {
     tarama.istek = false;
@@ -173,8 +188,14 @@ export async function calistir({ site = 'veri-terminali', herGun = false, port =
   const girisDosyasi = path.join(klasor, 'girisler.json');
   let girisli = [];
   try { if (existsSync(girisDosyasi)) girisli = oku(girisDosyasi); } catch { /* pencere acilinca yeniden ogrenilir */ }
+  const veriVar = (h) => Date.now() - (sonOkuma[h] ?? 0) < 30000;
+  const girisEkrani = {}; // hesap no -> giris ekrani ust uste kac kez goruldu; sayfa acilirken bir an gorunebilir
+  /** 1. hesabin penceresini bot kendisi acar. Otekilerde kullanici once giris yapar; yoksa bos pencere acilip kapanir durur. */
+  const girisYok = (no) => girisEkrani[no] >= 2 || (no !== '1' && !girisli.includes(no));
+  const girisNeden = (no) => `${no}. Telegram hesabı hazır değil. Önce bilgisayardaki panelde "Kurulum ve bağlantılar" kısmından penceresini aç ve girişi tamamla.`;
   function telegramYaz(no, d) {
-    if (d === 'hazir' ? !girisli.includes(no) : d === 'giris' && girisli.includes(no)) {
+    girisEkrani[no] = d === 'giris' ? (girisEkrani[no] ?? 0) + 1 : 0;
+    if (d === 'hazir' ? !girisli.includes(no) : girisEkrani[no] >= 2 && girisli.includes(no)) {
       girisli = d === 'hazir' ? [...girisli, no] : girisli.filter((x) => x !== no);
       guvenliYaz(girisDosyasi, JSON.stringify(girisli));
     }
@@ -197,14 +218,37 @@ export async function calistir({ site = 'veri-terminali', herGun = false, port =
     return gunler.l;
   }
 
-  const KOMUT = { saat: saatKur, pencere: ({ no }) => telegramAc(no, siteAyar), tara: taraIste,
+  // Telefondan uzaktan takip ve kumanda: panelde sifre belirlenmisse acilir. Eslesme ve PC'de pencere acma telefondan yapilmaz.
+  const uzak = new UzakYayin({ veri: () => ozet(), komut: (m) => { const c = komutAyikla(m); if (['uzak', 'pencere'].includes(c.cevap)) throw new Error('Bu yalnızca bilgisayardan yapılır.'); return komutYap(c); }, dosya: path.join(klasor, 'uzak.json'), yaz: yazdir });
+  uzak.basla();
+
+  const KOMUT = { saat: saatKur, uzak: ({ sifre }) => (sifre === null ? uzak.sil() : uzak.ayarla(sifre)), pencere: ({ no }) => telegramAc(no, siteAyar), tara: taraIste,
     para: (c) => kapaliyken(() => paraKur(c)), hisse: (c) => kapaliyken(() => hisseKur(c)), korunan: (c) => kapaliyken(() => korunanKur(c)) };
+
+  /** Gercek gonderim neden acilamaz; null: acilabilir. Midas'in kendisine gercek.js acarken yeniden bakar. */
+  function emirEngeli() {
+    if (!gercek) return 'Seans kapalı.';
+    for (const [no, h] of Object.entries(izlenen)) {
+      if (girisYok(no)) return `${h}: ${girisNeden(no)} Ya da hisse sayısını azalt.`;
+      if (!veriVar(h)) return `${h} için fiyat gelmiyor. Gelmeden gerçek gönderim açılmaz.`;
+    }
+    return null;
+  }
+
+  function komutYap(c) {
+    if (KOMUT[c.cevap]) return KOMUT[c.cevap](c);
+    if (!gercek) throw new Error('Seans kapalı.');
+    const engel = ['oto', 'kart'].includes(c.cevap) && !gercek.acik && emirEngeli();
+    if (engel) throw new Error(engel);
+    return gercek.komut(c);
+  }
 
   const ozet = () => ({
     ayarlar: { hisseler: izlenen, ...para, parca: ayar.kote.parca, dususYuzde: dususKurali?.yuzde, dususDk: dususKurali?.dk }, korunan, gunler: gunlerOku(),
     kurulum: { ...kurulum, eklenti: path.join(KOK, 'midas-eklenti') },
     tarama: { bekliyor: tarama.istek, hata: tarama.hata, zaman: tarama.son?.zaman ?? null, l: tarama.son ? hisseListesi(tarama.son.satirlar, { butce: para.butce, parca: ayar.kote.parca, korunan }) : [] },
-    saatler: { ...saatler, yarimGun },
+    saatler: { ...saatler, yarimGun }, uzak: uzak.durum(),
+    engel: { emir: !gercek || gercek.acik ? null : emirEngeli() ?? (gercek.midas === 'hazir' ? null : 'Midas hazır değil.'), tara: taraEngeli(), hisse: Object.fromEntries(HESAPLAR.slice(1).map((no) => [no, girisYok(no) ? girisNeden(no) : null])) },
     saat: istanbulSaati(Date.now()), gun: bugun(), calisiyor: Boolean(motor), hisseler: Object.values(izlenen), uyari: Object.values(durum.uyari), olaylar: durum.olaylar.toReversed(),
     kar: motor?.kar ?? 0, acikKar: motor?.acikKar ?? 0, hal: motor ? halYaz(motor) : {}, okuma: durum.okuma, cizgi: Object.fromEntries(Object.values(izlenen).map((h) => [h, cizgi[h] ?? []])),
     yaris: motor ? [{ ad: 'Bu bot: iki tarafta sürekli', motor, alis: alisSayisi }, ...golgeler].map((x) => ({ ad: x.ad, alis: x.alis, satis: x.motor.kapanan.length, kar: x.motor.kar + x.motor.acikKar })) : [],
@@ -212,7 +256,7 @@ export async function calistir({ site = 'veri-terminali', herGun = false, port =
       kar: gercek.motor.kar, acikKar: gercek.motor.acikKar, satis: gercek.motor.kapanan.length, hal: halYaz(gercek.motor), butce: ayar.gercek.hisseBasiTL, zarar: ayar.gercek.gunlukZararTL },
   });
   const sunucu = panelSunucusu({ port, sayfa: path.join(import.meta.dirname, 'panel.html'), veri: ozet, wifiVar, yaz: yazdir, anahtarDosyasi: path.join(KOK, 'veri', 'panel-anahtar.txt'),
-    komut: (c) => { if (KOMUT[c.cevap]) return KOMUT[c.cevap](c); if (!gercek) throw new Error('Seans kapalı.'); return gercek.komut(c); } });
+    komut: komutYap });
 
   const { bitis } = ayar.saat;
   if (!takvimVar(bugun())) yazdir('UYARI: bu yilin tatil takvimi yok, src/takvim.js guncellenmeli.');
@@ -269,7 +313,7 @@ export async function calistir({ site = 'veri-terminali', herGun = false, port =
   for (const h of Object.values(izlenen)) for (const m of [motor, gercek.motor, ...golgeler.map((g) => g.motor)]) m.gecmisVer?.(h, cizgi[h] ?? []);
   const kaydet = () => { try { guvenliYaz(dosya, JSON.stringify({ ...motor.disariAl(), alis: alisSayisi, olaylar: durum.olaylar, golgeler: golgeler.map((g) => ({ ad: g.ad, alis: g.alis, ...g.motor.disariAl() })) })); } catch (e) { yazdir(`Ozet yazilamadi: ${e.message}`); } };
   const nabiz = setInterval(kaydet, 5000);
-  const korluk = setInterval(() => { for (const h of Object.values(izlenen)) for (const m of [motor, gercek, ...golgeler.map((g) => g.motor)]) m.kor(h, simdi()); }, 1000);
+  const korluk = setInterval(() => { if (tarama.istek && Date.now() - tarama.istekT > 60000) Object.assign(tarama, { istek: false, hata: 'Liste alınamadı: fiyat penceresi cevap vermedi.' }); for (const h of Object.values(izlenen)) for (const m of [motor, gercek, ...golgeler.map((g) => g.motor)]) m.kor(h, simdi()); }, 1000);
   const uyanik = uyanikTut();
   yazdir(`Basladi: ${Object.values(izlenen).join(', ')} | sanal; gercek emir ${gercek.acik ? `ACIK (${gercek.mod})` : 'kapali'} | panel http://127.0.0.1:${port}`);
   let gercekSurer = true;
@@ -312,7 +356,7 @@ export async function calistir({ site = 'veri-terminali', herGun = false, port =
     let bos = 0;
     let basilan = 0;
     let sonBasma = 0;
-    while (surer() && izlenen[no] === hisse) {
+    while (surer() && izlenen[no] === hisse && !girisYok(no)) {
       if (!herGun && simdi() < saniye(siteAyar.seans.acilis)) { await bekle(1000); continue; }
       let iyi = 0;
       let o = null;
@@ -348,7 +392,7 @@ export async function calistir({ site = 'veri-terminali', herGun = false, port =
       if (iyi) continue;
       if (++bos < 2) { await bekle(1000); continue; }
       const durgun = /^guncel degil: saat/.test(sorun) || devreOlabilir(o); // borsa kapali ya da devre kesici: Terminal'i yeniden acmanin faydasi yok
-      uyar(durgun ? 'İşlem gelmiyor: devre kesici olabilir ya da borsa kapalı.' : `Veri gelmiyor, toparlanıyor. ${sorun}`);
+      uyar(durgun ? 'İşlem gelmiyor: devre kesici olabilir ya da borsa kapalı.' : `Veri gelmiyor, toparlanıyor.${!durum.okuma[hisse] && bos >= 3 ? ' Hisse kodu doğru mu?' : ''} ${sorun}`);
       await bekle(durgun ? 5000 : Math.min(siteAyar.kesintiBekleSn, bos * 5) * 1000);
       if (!durgun && bos >= 4) await pencere.bastanBaslat().catch((e) => yazdir(`[${hisse}] ${e.message}`));
     }
@@ -356,7 +400,14 @@ export async function calistir({ site = 'veri-terminali', herGun = false, port =
   }
 
   await Promise.all(HESAPLAR.map(async (no) => {
-    while (surer()) if (!izlenen[no]) await bekle(1000); else try { await hisseYurut(no, izlenen[no]); } catch (e) { yazdir(`[${izlenen[no]}] BEKLENMEYEN HATA: ${e.message}`); await bekle(5000); }
+    while (surer()) if (!izlenen[no]) await bekle(1000); else if (girisYok(no)) {
+      const h = izlenen[no];
+      const m = `${h} beklemede: ${girisNeden(no)}`;
+      if (durum.uyari[h] !== m) yazdir(m);
+      durum.uyari[h] = m;
+      await bekle(1000);
+      if (izlenen[no] !== h || !girisYok(no)) delete durum.uyari[h];
+    } else try { await hisseYurut(no, izlenen[no]); } catch (e) { yazdir(`[${izlenen[no]}] BEKLENMEYEN HATA: ${e.message}`); await bekle(5000); }
   }));
   if (gercek.acik) {
     gercek.komut({ cevap: 'kapat' });
@@ -374,6 +425,7 @@ export async function calistir({ site = 'veri-terminali', herGun = false, port =
   kayit.kapat();
   uyanik?.stdin.end();
   sunucu.kapat();
+  uzak.kapat();
   for (const x of ozet().yaris) yazdir(`Gun bitti. ${x.ad}: ${x.alis} alis, ${x.satis} satis, sanal kar ${x.kar.toFixed(2)} TL.`);
   return 0;
 }

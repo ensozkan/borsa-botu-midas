@@ -41,6 +41,18 @@ bot iş günleri 09:50'de kendisi başlıyor, siyah pencere açık kalsın yeter
 
 aynı wifideki telefondan da paneli açabilirsin, adresi siyah pencerede yazıyor. o adresi kimseyle paylaşma
 
+### telefondan uzaktan yönetmek
+
+dışardayken de botu takip edip yönetmek için android uygulaması var, aynı wifide olman gerekmiyor
+
+1. telefona [borsa-takip.apk](telefon/borsa-takip.apk) dosyasını indirip kur (android 10 ve üstü). telefon bilinmeyen kaynak diye sorabilir, izin vermen gerekiyor
+2. paneldeki **Ayarlar > Telefon** kısmında bi şifre belirle, **Kaydet**e bas
+3. aynı şifreyi telefondaki uygulamaya yaz, eşleşirler. kullanıcı adı, üyelik yok
+
+panelde ne varsa telefonda da var: kâr zarar, emirler, grafik, gerçek emri açıp kapatma, hisse para ve saat ayarları. telegram ve midas girişi yine bilgisayardan yapılıyor. bilgisayar ve bot açık olmalı
+
+veri bilgisayarından şifrelenip ücretsiz ortak sunuculardan (emqx, hivemq) geçiyor, içini sadece şifreyi bilen görür. **şifreyi bilen gerçek emri de açabilir**, o yüzden paneldeki **Şifre üret**i kullan, kimseyle paylaşma. bu sunucular bazen çalışmayabilir, o zaman telefon bağlanamaz ama bot çalışmaya devam eder, yani acil durumda telefondan kapatabileceğine güvenme
+
 ### gerçek emir göndermek
 
 bot hep kapalı başlar, gerçek emri sadece sen panelden açarsın. önce birkaç gün sanalda izlemeni tavsiye ederim
@@ -78,6 +90,8 @@ npm run tekrar
 ```
 
 ilki testleri çalıştırıyor, sahte sayfalarla chrome açıyor, gerçek hesaba dokunmuyor. ikincisi kaydettiğin günlerde ayarları deniyor
+
+telefon uygulamasını kendin derlemek istersen `node telefon/derle.js`, gerekenler dosyanın başında yazıyor
 
 ## Midas ve Veri Terminali'ne not
 

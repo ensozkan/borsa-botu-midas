@@ -6,6 +6,7 @@ import os from 'node:os';
 import { izinVar } from '../src/izin.js';
 import { HESAPLAR, hisseDogrula, korunanDogrula, paraDogrula } from './ayarlar.js';
 import { saatDogrula } from './saat.js';
+import { sifreDogrula } from './uzak/sifre.js';
 
 export function wifiAdresi() {
   const ozel = Object.entries(os.networkInterfaces()).flatMap(([ad, l]) => l.map((x) => ({ ad, ...x })))
@@ -13,7 +14,7 @@ export function wifiAdresi() {
   return (ozel.find((x) => /wi-?fi|wlan/i.test(x.ad)) ?? ozel[0])?.address ?? null;
 }
 
-const KOMUTLAR = ['kapat', 'kart', 'oto', 'hazirla', 'sustur', 'saat', 'hisse', 'para', 'korunan', 'pencere', 'tara'];
+const KOMUTLAR = ['kapat', 'kart', 'oto', 'hazirla', 'sustur', 'saat', 'hisse', 'para', 'korunan', 'pencere', 'tara', 'uzak'];
 export function komutAyikla(metin) {
   const x = JSON.parse(metin);
   if (!KOMUTLAR.includes(x?.cevap)) throw new Error('Komut tanınmadı.');
@@ -23,6 +24,7 @@ export function komutAyikla(metin) {
   if (x.cevap === 'korunan') return { cevap: 'korunan', liste: korunanDogrula(x.liste) };
   if (x.cevap === 'pencere' && (!HESAPLAR.includes(String(x.no)) || typeof x.no !== 'number')) throw new Error('Hesap no hatalı.');
   if (x.cevap === 'pencere') return { cevap: 'pencere', no: x.no };
+  if (x.cevap === 'uzak') return { cevap: 'uzak', sifre: x.sifre === null ? null : sifreDogrula(x.sifre) };
   if (x.cevap === 'saat') return { cevap: 'saat', ...saatDogrula(x) };
   return { cevap: x.cevap, ...(x.cevap === 'hazirla' ? { id: x.id } : {}) };
 }
